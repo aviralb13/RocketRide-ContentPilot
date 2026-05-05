@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "name": "ContentPilot — Content Generator",
+  "description": "Generates LinkedIn and Medium content from a topic using GPT-4o via RocketRide",
+  "nodes": [
+    {
+      "id": "source_webhook",
+      "type": "source.webhook",
+      "label": "Webhook Input",
+      "position": { "x": 80, "y": 200 },
+      "config": {
+        "method": "POST",
+        "schema": {
+          "topic": "string",
+          "tone": "string",
+          "platforms": "array",
+          "keywords": "array"
+        }
+      },
+      "outputs": ["prompt_builder"]
+    },
+    {
+      "id": "prompt_builder",
+      "type": "tool.python",
+      "label": "Prompt Builder",
+      "position": { "x": 320, "y": 200 },
+      "config": {
+        "code": "import json\nd = json.loads(input_data)\ntopic = d.get('topic','')\ntone = d.get('tone','professional')\nplatforms = d.get('platforms',['linkedin','medium'])\nkeywords = ', '.join(d.get('keywords',[]) or ['none'])\nprompt = f'''Generate social media content.\\nTopic: {topic}\\nTone: {tone}\\nKeywords: {keywords}\\nPlatforms: {\", \".join(platforms)}\\nRespond ONLY with valid JSON (no markdown) with keys: linkedin, medium, meta.'''\noutput = json.dumps({'prompt': prompt, 'topic': topic, 'tone': tone, 'platforms': platforms})"
+      },
+      "inputs": ["source_webhook"],
+      "outputs": ["llm_openai"]
+    },
+    {
+      "id": "llm_openai",
+      "type": "llm.openai",
+      "label": "OpenAI GPT-4o",
+      "position": { "x": 560, "y": 200 },
+      "config": {
+        "model": "gpt-4o",
+        "temperature": 0.7,
+        "max_tokens": 3000,
+        "system_prompt": "You are ContentPilot. Always respond with valid JSON only — no markdown, no preamble.",
+        "input_field": "prompt"
+      },
+      "inputs": ["prompt_builder"],
+      "outputs": ["parser"]
+    },
+    {
+      "id": "parser",
+      "type": "tool.python",
+      "label": "Response Parser",
+      "position": { "x": 800, "y": 200 },
+      "config": {
+        "code": "import json, re, datetime\ntry:\n raw = input_data if isinstance(input_data, str) else json.dumps(input_data)\n clean = re.sub(r'```json\\s*|```\\s*','',raw).strip()\n content = json.loads(clean)\n output = json.dumps({'success':True,'content':content,'generated_at':datetime.datetime.utcnow().isoformat()+'Z'})\nexcept Exception as e:\n output = json.dumps({'success':False,'error':str(e),'raw':str(input_data)[:300]})"
+      },
+      "inputs": ["llm_openai"],
+      "outputs": ["output_node"]
+    },
+    {
+      "id": "output_node",
+      "type": "infrastructure.output",
+      "label": "Output",
+      "position": { "x": 1040, "y": 200 },
+      "config": { "format": "json" },
+      "inputs": ["parser"]
+    }
+  ],
+  "metadata": {
+    "author": "ContentPilot",
+    "tags": ["content", "linkedin", "medium", "automation"]
+  }
+}
