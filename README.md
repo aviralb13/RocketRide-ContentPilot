@@ -1,4 +1,4 @@
-# 🚀 ContentPilot — AI Content Automation with RocketRide
+# ContentPilot — AI Content Automation with RocketRide
 
 ContentPilot is a full-stack platform powered by **RocketRide AI pipelines** that generates,
 formats, and schedules posts for **LinkedIn** and **Medium** automatically.
@@ -31,7 +31,7 @@ so all features still work.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Copy environment file
 ```bash
@@ -88,7 +88,7 @@ docker-compose up --build
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 contentpilot/
@@ -118,7 +118,7 @@ contentpilot/
 
 ---
 
-## 🌐 API Reference
+##  API Reference
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -136,14 +136,3 @@ contentpilot/
 
 ---
 
-## 🔁 Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "feat: ContentPilot — AI content automation with RocketRide"
-git remote add origin https://github.com/YOUR_USERNAME/contentpilot.git
-git branch -M main
-git push -u origin main
-```
-# RocketRide-ContentPilot
